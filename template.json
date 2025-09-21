@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "alias": {
+      "type": "string",
+      "metadata": { "description": "Short alias used in resource names (e.g., jd)." }
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "eastus2",
+      "allowedValues": [ "eastus2", "centralus", "eastus", "westeurope", "northeurope" ],
+      "metadata": { "description": "Primary region; students may switch per fallback list." }
+    },
+    "skuName": {
+      "type": "string",
+      "defaultValue": "Standard_LRS",
+      "allowedValues": [ "Standard_LRS" ],
+      "metadata": { "description": "Cost guardrail: Standard LRS only." }
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {
+        "course": "CISY5183-2025",
+        "challenge": "CH01",
+        "owner": "<alias>"
+      }
+    }
+  },
+  "variables": {
+    "storageAccountName": "[toLower(concat('stch01', parameters('alias'), uniqueString(resourceGroup().id)))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('storageAccountName')]",
+      "location": "[parameters('location')]",
+      "kind": "StorageV2",
+      "sku": {
+        "name": "[parameters('skuName')]"
+      },
+      "properties": {
+        "allowBlobPublicAccess": false,
+        "minimumTlsVersion": "TLS1_2",
+        "supportsHttpsTrafficOnly": true,
+        "accessTier": "Hot",
+        "isHnsEnabled": false
+      },
+      "tags": "[parameters('tags')]"
+    }
+  ],
+  "outputs": {
+    "storageAccountName": {
+      "type": "string",
+      "value": "[variables('storageAccountName')]"
+    },
+    "location": {
+      "type": "string",
+      "value": "[parameters('location')]"
+    }
+  }
+}
+
